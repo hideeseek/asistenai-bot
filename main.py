@@ -105,6 +105,17 @@ async def route_callback(update: Update, context):
         await query.answer()
         await cmd_help(update, context)
 
+    elif data == "start_invoice":
+        await query.answer()
+        # Hantar mesej baru supaya ConversationHandler pick up
+        await query.message.reply_text(
+            "Ketik /invoice untuk jana invoice PDF kau! 📄"
+        )
+
+    elif data.startswith("verify_"):
+        from handlers.subscription import handle_verify_callback
+        await handle_verify_callback(update, context)
+
     else:
         await query.answer("Unknown action.")
 

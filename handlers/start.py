@@ -34,7 +34,7 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ],
         [
             InlineKeyboardButton("📄 Generate Invoice", callback_data="start_invoice"),
-            InlineKeyboardButton("💳 Upgrade Plan",     callback_data="subscribe"),
+            InlineKeyboardButton("💳 Subscribe",        callback_data="subscribe"),
         ],
         [
             InlineKeyboardButton("📊 My Plan",   callback_data="myplan"),
