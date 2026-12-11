@@ -165,7 +165,7 @@ async def cmd_status(update: Update, context):
 # ── Build Telegram application ────────────────────────────
 
 def build_telegram_app() -> Application:
-    app = Application.builder().token(BOT_TOKEN).build()
+    app = Application.builder().token(BOT_TOKEN).updater(None).build()
 
     # Invoice ConversationHandler (priority — register DULU)
     app.add_handler(get_invoice_conversation_handler())
