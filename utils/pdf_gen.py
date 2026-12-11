@@ -32,6 +32,10 @@ def _ref(prefix="INV") -> str:
     rand = ''.join(random.choices(string.digits, k=4))
     return f"{prefix}-{year}-{rand}"
 
+# Alias untuk backward compat dengan handlers/invoice.py
+def generate_invoice_number() -> str:
+    return _ref("INV")
+
 
 def generate_invoice_pdf(
     seller: dict,
