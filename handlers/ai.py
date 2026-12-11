@@ -21,8 +21,8 @@ groq = AsyncOpenAI(
 # ── Model config ──────────────────────────────────────────
 # llama-3.3-70b-versatile  → paling smart, guna untuk Pro
 # llama-3.1-8b-instant     → laju gila, guna untuk Free/Basic
-MODEL_PRO  = "llama-3.3-70b-versatile"
-MODEL_FREE = "llama-3.3-70b-versatile"  # guna sama je, Groq free tier support
+MODEL_PRO  = "openai/gpt-oss-120b"   # biggest model untuk Pro users
+MODEL_FREE = "openai/gpt-oss-20b"    # faster model untuk Free/Basic
 
 # ── System prompt ─────────────────────────────────────────
 SYSTEM_PROMPT = """
@@ -142,7 +142,7 @@ async def handle_ai_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         used        = (user["usage_count"] or 0) + 1
         remaining   = max(0, quota_total - used)
 
-        model_tag   = "🧠 Pro (Llama 70B)" if plan == "pro" else "⚡ Llama 8B"
+        model_tag   = "🧠 Pro (GPT-OSS 120B)" if plan == "pro" else "⚡ GPT-OSS 20B"
 
         footer = (
             f"\n\n`━━━━━━━━━━━━━━━━`\n"
@@ -194,7 +194,7 @@ async def cmd_myplan(update: Update, context: ContextTypes.DEFAULT_TYPE):
     expires     = user.get("expires_at")
 
     plan_emoji = {"free": "🆓", "basic": "⭐", "pro": "🔥"}.get(plan, "🆓")
-    model_name = "Llama 3.3 70B" if plan == "pro" else "Llama 3.1 8B"
+    model_name = "GPT-OSS 120B" if plan == "pro" else "GPT-OSS 20B"
 
     expire_text = ""
     if expires:
