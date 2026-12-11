@@ -59,6 +59,12 @@ async def save_seller_profile(user_id: int, profile: dict):
 
 # ── Entry point ───────────────────────────────────────────
 
+async def cmd_quotation(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Entry point untuk /quotation — sama flow dengan invoice tapi doc_type=quotation"""
+    context.user_data["doc_type"] = "quotation"
+    return await cmd_invoice(update, context)
+
+
 async def cmd_invoice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
 
@@ -84,9 +90,12 @@ async def cmd_invoice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Check sama ada ada saved profile
     seller = await get_seller_profile(user_id)
     context.user_data["items"] = []
+    if "doc_type" not in context.user_data:
+        context.user_data["doc_type"] = "invoice"
 
     if seller:
         context.user_data["seller"] = seller
+        doc_label = "Quotation" if context.user_data.get("doc_type") == "quotation" else "Invoice"
         keyboard = [
             [InlineKeyboardButton("✅ Ya, guna profile ni", callback_data="use_profile")],
             [InlineKeyboardButton("✏️ Update profile", callback_data="update_profile")],
@@ -335,7 +344,11 @@ async def confirm_invoice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.edit_message_text("⏳ Menjana invoice PDF...")
 
     try:
-        invoice_no = generate_invoice_number()
+        doc_type = context.user_data.get("doc_type", "invoice")
+        is_quote = (doc_type == "quotation")
+        prefix   = "QT" if is_quote else "INV"
+        invoice_no = generate_invoice_number().replace("INV", prefix)
+        doc_label  = "Quotation" if is_quote else "Invoice"
 
         pdf_bytes = generate_invoice_pdf(
             seller=context.user_data["seller"],
@@ -343,17 +356,19 @@ async def confirm_invoice(update: Update, context: ContextTypes.DEFAULT_TYPE):
             items=context.user_data["items"],
             invoice_no=invoice_no,
             notes=context.user_data.get("notes", ""),
+            doc_type=doc_type,
         )
 
         # Hantar PDF
         import io
+        total = sum(i['qty']*i['unit_price'] for i in context.user_data['items'])
         await query.message.reply_document(
             document=io.BytesIO(pdf_bytes),
             filename=f"{invoice_no}.pdf",
             caption=(
-                f"✅ *Invoice Berjaya Dijana!*\n\n"
-                f"📄 No. Invoice: `{invoice_no}`\n"
-                f"💰 Jumlah: *RM {sum(i['qty']*i['unit_price'] for i in context.user_data['items']):,.2f}*\n\n"
+                f"✅ *{doc_label} Berjaya Dijana!*\n\n"
+                f"📄 No. {doc_label}: `{invoice_no}`\n"
+                f"💰 Jumlah: *RM {total:,.2f}*\n\n"
                 f"Hantar terus kepada client kau! 🚀"
             ),
             parse_mode="Markdown"

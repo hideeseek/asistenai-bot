@@ -24,7 +24,7 @@ from config import BOT_TOKEN, WEBHOOK_URL, PLANS
 from database.db import get_pool, reset_monthly_usage, get_user, create_user
 from handlers.start import cmd_start
 from handlers.ai import handle_ai_message, cmd_clear, cmd_myplan
-from handlers.invoice import get_invoice_conversation_handler
+from handlers.invoice import get_invoice_conversation_handler, cmd_quotation
 from handlers.subscription import cmd_subscribe, handle_payment_callback_query
 from payments.toyyibpay import handle_payment_callback
 
@@ -130,8 +130,9 @@ async def cmd_help(update: Update, context):
         "💬 *AI Assistant*\n"
         "Taip apa-apa → AI akan balas\n"
         "/clear — Reset conversation history\n\n"
-        "📄 *Invoice*\n"
-        "/invoice — Generate invoice PDF\n\n"
+        "📄 *Dokumen*\n"
+        "/invoice — Generate invoice PDF\n"
+        "/quotation — Generate sebutharga PDF\n\n"
         "👤 *Akaun & Subscription*\n"
         "/myplan — Semak plan & quota\n"
         "/subscribe — Upgrade plan\n\n"
@@ -188,6 +189,7 @@ def build_telegram_app() -> Application:
     app.add_handler(CommandHandler("myplan",    cmd_myplan))
     app.add_handler(CommandHandler("clear",     cmd_clear))
     app.add_handler(CommandHandler("status",    cmd_status))
+    app.add_handler(CommandHandler("quotation", cmd_quotation))
 
     # Callback queries (semua yang tak di-handle ConversationHandler)
     app.add_handler(CallbackQueryHandler(route_callback))
