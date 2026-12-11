@@ -23,6 +23,7 @@ async def get_pool() -> asyncpg.Pool:
             min_size=2,
             max_size=10,
             command_timeout=30,
+            statement_cache_size=0,   # required for Supabase PgBouncer
         )
         log.info("✅ DB pool created.")
     return _pool
