@@ -22,7 +22,7 @@ groq = AsyncOpenAI(
 # llama-3.3-70b-versatile  → paling smart, guna untuk Pro
 # llama-3.1-8b-instant     → laju gila, guna untuk Free/Basic
 MODEL_PRO  = "llama-3.3-70b-versatile"
-MODEL_FREE = "llama-3.1-8b-instant"
+MODEL_FREE = "gemma2-9b-it"
 
 # ── System prompt ─────────────────────────────────────────
 SYSTEM_PROMPT = """
